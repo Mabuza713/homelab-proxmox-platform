@@ -1,6 +1,7 @@
 inventory.ini
 .vault_pass
 vault.yml
+kubeconfig.yaml
 
 # Secrets: keep only the .example templates
 secrets/*
@@ -25,5 +26,7 @@ id_ed25519
 
 .DS_Store
 *.swp
+.venv/
 /skills
 .claude/
+docs/

@@ -57,6 +57,11 @@ variable "disk_size" {
   default     = 20
 }
 
+variable "started" {
+  type    = bool
+  default = true
+}
+
 variable "disk_datastore" {
   description = "Datastore for the disk and the cloud-init drive."
   type        = string

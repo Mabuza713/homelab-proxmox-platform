@@ -1,0 +1,21 @@
+#cloud-config
+hostname: ${hostname}
+
+users:
+  - name: ${admin_user}
+    groups: Administrators
+    ssh_authorized_keys:
+      - ${ssh_authorized_key}
+
+write_files:
+  - path: C:\ProgramData\ssh\administrators_authorized_keys
+    content: |
+      ${ssh_authorized_key}
+
+
+runcmd:
+  - icacls.exe "C:\ProgramData\ssh\administrators_authorized_keys"
+    /inheritance:r
+    /grant "SYSTEM:(F)"
+    /grant "BUILTIN\Administrators:(F)"
+  - powershell.exe -NoProfile -Command "Invoke-RestMethod -Uri 'http://10.10.102.10:8000/phone-home' -Method Post -ContentType 'application/json' -Body (@{ hostname = '${hostname}'; ip = '${ipv4}'; os = 'windows' } | ConvertTo-Json)"

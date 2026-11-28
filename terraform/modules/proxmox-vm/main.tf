@@ -1,5 +1,37 @@
 locals {
   cloud_init_template = coalesce(var.cloud_init_template, "${path.module}/cloud-init/${var.os}.yaml.tftpl")
+
+  os_profiles = {
+    ubuntu = {
+      bios          = "seabios"
+      machine       = null
+      ostype        = null
+      scsi_hardware = "virtio-scsi-single"
+      efi_disk      = null
+      min_disk      = 20
+    }
+    debian = {
+      bios          = "seabios"
+      machine       = null
+      ostype        = null
+      scsi_hardware = "virtio-scsi-single"
+      efi_disk      = null
+      min_disk      = 20
+    }
+    windows = {
+      bios          = "ovmf"
+      machine       = "q35"
+      ostype        = "win11"
+      scsi_hardware = "virtio-scsi-single"
+      efi_disk = {
+        type              = "4m"
+        pre_enrolled_keys = true
+      }
+      min_disk = 60
+    }
+  }
+
+  profile = local.os_profiles[var.os]
 }
 
 resource "proxmox_virtual_environment_file" "cloud_init" {
@@ -11,6 +43,7 @@ resource "proxmox_virtual_environment_file" "cloud_init" {
     file_name = "${var.name}.yaml"
     data = templatefile(local.cloud_init_template, {
       hostname           = var.name
+      ipv4               = split("/", var.ipv4_address)[0]
       admin_user         = var.admin_user
       ssh_authorized_key = var.ssh_authorized_key
       apt_mirror         = var.apt_mirror
@@ -26,12 +59,16 @@ resource "proxmox_virtual_environment_vm" "this" {
   description = var.description
   tags        = var.tags
 
+  bios          = local.profile.bios
+  machine       = local.profile.machine
+  scsi_hardware = local.profile.scsi_hardware
+
   clone {
     vm_id = var.template_id
     full  = true
   }
 
-  started = true
+  started = var.started
   on_boot = true
 
   cpu {
@@ -48,10 +85,19 @@ resource "proxmox_virtual_environment_vm" "this" {
     enabled = true
   }
 
+  dynamic "efi_disk" {
+    for_each = local.profile.efi_disk != null ? [local.profile.efi_disk] : []
+    content {
+      datastore_id      = var.disk_datastore
+      type              = efi_disk.value.type
+      pre_enrolled_keys = efi_disk.value.pre_enrolled_keys
+    }
+  }
+
   disk {
     datastore_id = var.disk_datastore
     interface    = "scsi0"
-    size         = var.disk_size
+    size         = max(var.disk_size, local.profile.min_disk)
     discard      = "on"
     iothread     = true
     ssd          = true
@@ -85,6 +131,13 @@ resource "proxmox_virtual_environment_vm" "this" {
 
   lifecycle {
     ignore_changes = [clone]
+  }
+
+  dynamic "operating_system" {
+    for_each = local.profile.ostype != null ? [local.profile.ostype] : []
+    content {
+      type = operating_system.value
+    }
   }
 }
 

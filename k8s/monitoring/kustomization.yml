@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: monitoring
+
+resources:
+    - manifest.yml
+    - grafana/grafana.yml
+
+configMapGenerator:
+    - name: prometheus-config
+      files:
+          - prometheus.yml
+    - name: grafana-datasources
+      files:
+          - grafana/grafana-datasource.yml

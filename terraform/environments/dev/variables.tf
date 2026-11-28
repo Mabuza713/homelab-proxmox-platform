@@ -19,9 +19,13 @@ variable "ssh_authorized_key" {
   type        = string
 }
 
-variable "template_id" {
-  description = "VM id of the cloud-init template to clone."
-  type        = number
+variable "templates" {
+  description = "Cloud-init templates, key = os name used by vms. Templates without url are pre-built on Proxmox."
+  type = map(object({
+    vm_id = number
+    url   = optional(string)
+  }))
+  default = {}
 }
 
 variable "vlans" {
@@ -36,16 +40,18 @@ variable "vlans" {
 }
 
 variable "vms" {
-  description = "VMs to create, key = vm name and ansible group."
+  description = "VMs to create, key = vm name. group overrides the ansible group name."
   type = map(object({
     vlan       = string
     vm_id      = number
     host_index = number
+    group      = optional(string)
     os         = optional(string, "ubuntu")
     cores      = optional(number, 2)
     memory     = optional(number, 2048)
     disk_size  = optional(number, 20)
     packages   = optional(list(string), [])
+    started    = optional(bool, true)
   }))
   default = {}
 }

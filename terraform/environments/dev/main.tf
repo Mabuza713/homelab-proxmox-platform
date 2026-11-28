@@ -32,6 +32,61 @@ resource "proxmox_sdn_zone_simple" "this" {
   nodes = [var.node_name]
 }
 
+resource "proxmox_download_file" "template" {
+  for_each = { for k, v in var.templates : k => v if v.url != null }
+
+  content_type = "iso"
+  datastore_id = "local"
+  node_name    = var.node_name
+  url          = each.value.url
+  file_name    = "${each.key}-cloudimg-amd64.img"
+}
+
+resource "proxmox_virtual_environment_vm" "template" {
+  for_each = { for k, v in var.templates : k => v if v.url != null }
+
+  name          = "${each.key}-cloudimg-base"
+  node_name     = var.node_name
+  vm_id         = each.value.vm_id
+  description   = "Base template for ${each.key}."
+  template      = true
+  started       = false
+  on_boot       = false
+  scsi_hardware = "virtio-scsi-single"
+
+  cpu {
+    cores   = 2
+    sockets = 1
+    type    = "host"
+  }
+
+  memory {
+    dedicated = 2048
+  }
+
+  agent {
+    enabled = true
+  }
+
+  disk {
+    datastore_id = "local-lvm"
+    file_id      = proxmox_download_file.template[each.key].id
+    interface    = "scsi0"
+    size         = 20
+    discard      = "on"
+    iothread     = true
+    ssd          = true
+  }
+
+  network_device {
+    bridge   = "vmbr0"
+    model    = "virtio"
+    firewall = false
+  }
+
+  serial_device {}
+}
+
 module "vlan" {
   source   = "../../modules/vlan"
   for_each = var.vlans
@@ -54,13 +109,14 @@ module "vm" {
   node_name   = var.node_name
   vm_id       = each.value.vm_id
   description = "${each.key} vm provisioned by terraform"
-  tags        = ["terraform", each.key]
+  tags        = distinct(compact(["terraform", each.key, each.value.group]))
 
   os          = each.value.os
-  template_id = var.template_id
+  template_id = var.templates[each.value.os].vm_id
   cores       = each.value.cores
   memory      = each.value.memory
   disk_size   = each.value.disk_size
+  started     = each.value.started
 
   bridge       = module.vlan[each.value.vlan].bridge
   ipv4_address = "${cidrhost(module.vlan[each.value.vlan].cidr, each.value.host_index)}/${module.vlan[each.value.vlan].prefix}"
@@ -70,4 +126,6 @@ module "vm" {
 
   ssh_authorized_key = var.ssh_authorized_key
   extra_packages     = each.value.packages
+
+  depends_on = [proxmox_virtual_environment_vm.template]
 }

@@ -2,3 +2,6 @@ tailscale_token: "{{ vault_tailscale_token }}"
 tailscale_oauth_client_id: "{{ vault_tailscale_oauth_client_id }}"
 tailscale_oauth_client_secret: "{{ vault_tailscale_oauth_client_secret }}"
 tailscale_api_key: "{{ vault_tailscale_api_key }}"
+
+phone_home_url: "http://{{ groups['k3s_server'][0] }}:8000/phone-home"
+windows_exporter_url: "https://github.com/prometheus-community/windows_exporter/releases/download/v0.29.2/windows_exporter-0.29.2-amd64.msi"

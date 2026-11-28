@@ -4,7 +4,6 @@ ENV    ?= dev
 TF_DIR := terraform/environments/$(ENV)
 
 # which vm (key in var.vms) cloud-init / rebuild act on, override with: make rebuild VM=name
-VM ?= minecraft
 
 # loads the token from ENV_FILE and runs terraform inside TF_DIR
 TF := set -a; . ./$(ENV_FILE); set +a; cd $(TF_DIR) && terraform

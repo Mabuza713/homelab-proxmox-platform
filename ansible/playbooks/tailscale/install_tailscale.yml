@@ -1,21 +1,43 @@
 ---
 - name: Install Tailscale and join the tailnet
   hosts: all
-  become: true
   tasks:
-      - name: Install Tailscale (official script, detects the distro itself)
-        ansible.builtin.shell: set -o pipefail; curl -fsSL https://tailscale.com/install.sh | sh
-        args:
-            executable: /bin/bash
-            creates: /usr/bin/tailscale
+      - name: Install and connect Tailscale on Linux
+        when: ansible_facts['os_family'] != 'Windows'
+        become: true
+        block:
+            - name: Install Tailscale (official script, detects the distro itself)
+              ansible.builtin.shell: set -o pipefail; curl -fsSL https://tailscale.com/install.sh | sh
+              args:
+                  executable: /bin/bash
+                  creates: /usr/bin/tailscale
 
-      - name: Check if already in the tailnet
-        ansible.builtin.command: tailscale status
-        register: ts_status
-        changed_when: false
-        failed_when: false
+            - name: Check if already in the tailnet
+              ansible.builtin.command: tailscale status
+              register: ts_status_linux
+              changed_when: false
+              failed_when: false
 
-      - name: Join the tailnet
-        ansible.builtin.command: "tailscale up --authkey={{ tailscale_token }} --timeout=60s"
-        when: ts_status.rc != 0
-        no_log: true
+            - name: Join the tailnet
+              ansible.builtin.command: "tailscale up --authkey={{ tailscale_token }} --timeout=60s"
+              when: ts_status_linux.rc != 0
+              no_log: true
+
+      - name: Install and connect Tailscale on Windows
+        when: ansible_facts['os_family'] == 'Windows'
+        block:
+            - name: Install Tailscale MSI package
+              ansible.windows.win_package:
+                  path: https://pkgs.tailscale.com/stable/tailscale-setup-latest-amd64.msi
+                  creates_service: Tailscale
+
+            - name: Check if already in the tailnet
+              ansible.windows.win_command: '"C:\Program Files\Tailscale\tailscale.exe" status'
+              register: ts_status_win
+              changed_when: false
+              failed_when: false
+
+            - name: Join the tailnet
+              ansible.windows.win_command: '"C:\Program Files\Tailscale\tailscale.exe" up --authkey={{ tailscale_token }} --unattended --timeout=60s'
+              when: ts_status_win.rc != 0
+              no_log: true

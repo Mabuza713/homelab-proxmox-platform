@@ -1,0 +1,37 @@
+---
+- name: Install metrics exporters and register in phone-home
+  hosts: k3s_cluster:windows
+  tasks:
+      - name: Install exporter on Linux
+        ansible.builtin.apt:
+            name: prometheus-node-exporter
+            update_cache: true
+        become: true
+        when: ansible_facts['os_family'] != 'Windows'
+
+      - name: Install exporter on Windows
+        when: ansible_facts['os_family'] == 'Windows'
+        block:
+            - name: Install windows_exporter package
+              ansible.windows.win_package:
+                  path: "{{ windows_exporter_url }}"
+                  creates_service: windows_exporter
+
+            - name: Open exporter port in Windows Firewall
+              community.windows.win_firewall_rule:
+                  name: windows_exporter
+                  localport: 9182
+                  action: allow
+                  direction: in
+                  protocol: tcp
+
+      - name: Register host in phone-home
+        ansible.builtin.uri:
+            url: "{{ phone_home_url }}"
+            method: POST
+            body_format: json
+            body:
+                hostname: "{{ ansible_facts['hostname'] | lower }}"
+                ip: "{{ inventory_hostname }}"
+                os: "{{ ansible_facts['os_family'] | lower }}"
+        delegate_to: localhost

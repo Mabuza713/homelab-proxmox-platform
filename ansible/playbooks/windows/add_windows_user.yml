@@ -1,0 +1,17 @@
+---
+- name: Create Windows RDP user
+  hosts: windows
+  gather_facts: false
+
+  tasks:
+      - name: Create user and allow RDP login
+        ansible.windows.win_user:
+            name: "{{ windows_rdp_user }}"
+            password: "{{ windows_rdp_password }}"
+            password_never_expires: true
+            groups:
+                - Users
+                - Administrators
+                - Remote Desktop Users
+            groups_action: add
+            state: present

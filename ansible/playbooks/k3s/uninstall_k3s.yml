@@ -1,0 +1,9 @@
+---
+- name: Uninstall K3s
+  hosts: k3s_cluster
+  become: true
+  tasks:
+      - name: Run K3s uninstall script
+        ansible.builtin.shell: /usr/local/bin/k3s-uninstall.sh || /usr/local/bin/k3s-agent-uninstall.sh
+        args:
+            removes: /usr/local/bin/k3s*

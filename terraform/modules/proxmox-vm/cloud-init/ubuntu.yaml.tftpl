@@ -24,3 +24,4 @@ packages: ${packages}
 
 runcmd:
   - systemctl enable --now qemu-guest-agent
+  - 'curl -sf -X POST http://10.10.102.10:8000/phone-home -H "Content-Type: application/json" -d "{\"hostname\": \"${hostname}\", \"ip\": \"${ipv4}\", \"os\": \"ubuntu\"}" || true'

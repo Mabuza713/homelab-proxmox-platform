@@ -1,0 +1,5 @@
+ansible_connection: ssh
+ansible_shell_type: powershell
+
+windows_rdp_user: "mabuza"
+windows_rdp_password: "{{ vault_windows_rdp_password }}"

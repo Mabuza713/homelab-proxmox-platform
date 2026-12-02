@@ -53,7 +53,7 @@ vms = {
     memory     = 4096
     disk_size  = 30
     packages   = ["curl", "open-iscsi", "nfs-common"]
-    started    = false
+    started    = true
   }
 
   k3s-worker-1 = {
@@ -66,7 +66,7 @@ vms = {
     memory     = 8192
     disk_size  = 50
     packages   = ["curl", "open-iscsi", "nfs-common"]
-    started    = false
+    started    = true
   }
 
   k3s-worker-2 = {
@@ -79,7 +79,7 @@ vms = {
     memory     = 8192
     disk_size  = 50
     packages   = ["curl", "open-iscsi", "nfs-common"]
-    started    = false
+    started    = true
   }
 
   win-1 = {
@@ -89,6 +89,6 @@ vms = {
     os         = "windows"
     cores      = 4
     memory     = 8192
-    started    = false
+    started    = true
   }
 }

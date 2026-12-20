@@ -18,7 +18,19 @@ templates = {
   }
 }
 
+lxc_templates = {
+  debian = {
+    url = "https://download.proxmox.com/images/system/debian-13-standard_13.6-1_amd64.tar.zst"
+  }
+}
+
 vlans = {
+  infra = {
+    vlan_id  = 101
+    cidr     = "10.10.103.0/24"
+    isolated = false
+  }
+
   minecraft = {
     vlan_id = 200
     cidr    = "10.10.101.0/24"
@@ -89,6 +101,19 @@ vms = {
     os         = "windows"
     cores      = 4
     memory     = 8192
+    started    = true
+  }
+}
+
+containers = {
+  dns = {
+    vlan       = "infra"
+    vm_id      = 156
+    host_index = 156
+    os         = "debian"
+    cores      = 1
+    memory     = 256
+    disk_size  = 4
     started    = true
   }
 }

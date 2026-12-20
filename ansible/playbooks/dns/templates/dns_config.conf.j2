@@ -1,0 +1,12 @@
+{% for server in parent_dns_servers %}
+server={{ server }}
+{% endfor %}
+
+local=/{{ dns_domain }}/
+
+{% for record in dns_records %}
+host-record={{ record.hostname }}.{{ dns_domain }},{{ record.ip }}
+{% endfor %}
+
+
+interface={{ dns_interface }}

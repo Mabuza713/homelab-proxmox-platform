@@ -1,0 +1,30 @@
+---
+- name: Install and configure DNS
+  hosts: dns
+  become: true
+
+  handlers:
+      - name: Restart dnsmasq
+        ansible.builtin.service:
+            name: dnsmasq
+            state: restarted
+
+  tasks:
+      - name: Install dnsmasq
+        ansible.builtin.apt:
+            name: dnsmasq
+            state: present
+            update_cache: true
+
+      - name: Copy DNS config file
+        ansible.builtin.template:
+            src: dns_config.conf.j2
+            dest: /etc/dnsmasq.d/dns_cfg.conf
+            mode: "0644"
+        notify: Restart dnsmasq
+
+      - name: Enable dnsmasq
+        ansible.builtin.service:
+            name: dnsmasq
+            state: started
+            enabled: true

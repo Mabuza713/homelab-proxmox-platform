@@ -30,3 +30,6 @@ id_ed25519
 /skills
 .claude/
 docs/
+
+# Teraform
+/terraform/state/**/*.log

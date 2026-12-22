@@ -4,6 +4,15 @@ locals {
   }
 }
 
+output "hosts_file" {
+  description = "Hostnames in /etc/hosts format"
+  value = join("\n", [
+    for k, m in merge(module.vm, module.lxc) : "${m.ip} ${k}.${var.dns_domain} ${k}"
+  ])
+}
+
+
+
 output "ssh_commands" {
   description = "how to get into the vms (only from the proxmox host)"
   value       = { for k, m in module.vm : k => "ssh admin@${m.ip}" }

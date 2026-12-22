@@ -28,6 +28,20 @@ variable "templates" {
   default = {}
 }
 
+variable "lxc_templates" {
+  description = "LXC templates downloaded to local:vztmpl."
+  type = map(object({
+    url = string
+  }))
+  default = {}
+}
+
+variable "dns_domain" {
+  description = "Domain used in dns"
+  type        = string
+  default     = "mabuza.internal"
+}
+
 variable "vlans" {
   description = "Vlans, key = name used by vms. isolated = internet only, false = vms can talk to each other."
   type = map(object({
@@ -52,6 +66,25 @@ variable "vms" {
     disk_size  = optional(number, 20)
     packages   = optional(list(string), [])
     started    = optional(bool, true)
+  }))
+  default = {}
+}
+
+variable "containers" {
+  description = "LXC containers to create, key = container name. group overrides the ansible group name."
+  type = map(object({
+    vlan         = string
+    vm_id        = number
+    host_index   = number
+    group        = optional(string)
+    os           = optional(string, "debian")
+    cores        = optional(number, 1)
+    memory       = optional(number, 512)
+    swap         = optional(number, 0)
+    disk_size    = optional(number, 8)
+    unprivileged = optional(bool, true)
+    nesting      = optional(bool, true)
+    started      = optional(bool, true)
   }))
   default = {}
 }

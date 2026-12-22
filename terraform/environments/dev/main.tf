@@ -42,6 +42,15 @@ resource "proxmox_download_file" "template" {
   file_name    = "${each.key}-cloudimg-amd64.img"
 }
 
+resource "proxmox_download_file" "lxc_template" {
+  for_each = var.lxc_templates
+
+  content_type = "vztmpl"
+  datastore_id = "local"
+  node_name    = var.node_name
+  url          = each.value.url
+}
+
 resource "proxmox_virtual_environment_vm" "template" {
   for_each = { for k, v in var.templates : k => v if v.url != null }
 
@@ -128,4 +137,34 @@ module "vm" {
   extra_packages     = each.value.packages
 
   depends_on = [proxmox_virtual_environment_vm.template]
+}
+
+module "lxc" {
+  source   = "../../modules/proxmox-lxc"
+  for_each = var.containers
+
+  name        = each.key
+  node_name   = var.node_name
+  vm_id       = each.value.vm_id
+  description = "${each.key} lxc provisioned by terraform"
+  tags        = distinct(compact(["terraform", "lxc", each.key, each.value.group]))
+
+  os               = each.value.os
+  template_file_id = proxmox_download_file.lxc_template[each.value.os].id
+  unprivileged     = each.value.unprivileged
+  nesting          = each.value.nesting
+  cores            = each.value.cores
+  memory           = each.value.memory
+  swap             = each.value.swap
+  disk_size        = each.value.disk_size
+  started          = each.value.started
+
+  bridge       = module.vlan[each.value.vlan].bridge
+  ipv4_address = "${cidrhost(module.vlan[each.value.vlan].cidr, each.value.host_index)}/${module.vlan[each.value.vlan].prefix}"
+  ipv4_gateway = module.vlan[each.value.vlan].gateway
+  dns_domain   = var.dns_domain
+
+  firewall_security_group = module.vlan[each.value.vlan].security_group
+
+  ssh_authorized_key = var.ssh_authorized_key
 }

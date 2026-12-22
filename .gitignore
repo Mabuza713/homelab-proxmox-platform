@@ -1,14 +1,8 @@
-inventory.ini
-.vault_pass
-vault.yml
-kubeconfig.yaml
-
-# Secrets: keep only the .example templates
-secrets/*
-!secrets/*.example
-
+# ==========================================
 # Terraform
+# ==========================================
 **/.terraform/
+/terraform/state/
 *.tfstate
 *.tfstate.*
 *.tfplan
@@ -16,17 +10,67 @@ tfplan
 crash.log
 crash.*.log
 *.auto.tfvars
-# tfvars hold no secrets here (token lives in secrets/), so they are tracked
 
-# Keys
+# ==========================================
+# Ansible
+# ==========================================
+inventory.ini
+.vault_pass
+vault.yml
+*.retry
+
+# ==========================================
+# Kubernetes
+# ==========================================
+kubeconfig.yaml
+kubeconfig.yml
+
+# ==========================================
+# Secrets and credentials
+# ==========================================
+/secrets/*
+!/secrets/*.example
+.env
+.env.*
+!.env.example
+*.secret
+*.pem
+*.key
 id_rsa
 id_ed25519
-*.pem
-!**/*.pub
 
+# ==========================================
+# Python
+# ==========================================
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ==========================================
+# Logs
+# ==========================================
+*.log
+
+# ==========================================
+# IDE and operating system
+# ==========================================
+.idea/
+.vscode/
 .DS_Store
 *.swp
-.venv/
-/skills
+Thumbs.db
+
+# ==========================================
+# Local development tools
+# ==========================================
+/skills/
 .claude/
-docs/
+
+# ==========================================
+# Local documentation - temporary
+# ==========================================
+/docs/
